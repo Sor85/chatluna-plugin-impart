@@ -2,8 +2,7 @@ title: 银趴
 description: 各群分别按长度（打胶）与深度（挖矿）排列，各显示首尾 5 名；数值在同一平台跨群共享，两种玩法共用冷却。
 trainers: 打胶玩家
 miners: 挖矿玩家
-groups: 群组
-openGroups: 进行中
+openGroups: 进行中的群
 enabled: 进行中
 disabled: 已暂停
 length: 打胶 · 长度

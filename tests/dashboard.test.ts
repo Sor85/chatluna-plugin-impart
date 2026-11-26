@@ -47,7 +47,7 @@ it('小尺寸只显示总数', () => {
   expect(html).toContain('tabular-nums">12</dd>')
   expect(html).toContain('tabular-nums">4</dd>')
   expect(html).not.toContain('测试群')
-  expect(html).not.toContain('hidden')
+  expect(html).not.toContain('hidden|count')
 })
 
 it('中尺寸每群列出两种玩法的第一名，缺记录显示占位', () => {

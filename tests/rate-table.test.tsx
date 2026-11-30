@@ -9,7 +9,9 @@ import { RateTable } from '../client/rate-table'
 import { Config } from '../src/config'
 
 const mocks = vi.hoisted(() => ({ listener: undefined as ((snapshot: { data: unknown }) => void) | undefined, unsubscribe: vi.fn() }))
-vi.mock('@chatluna/ui-client/client', () => ({
+// 只替换 subscribeLive；其余导出保留真实实现，宿主 schema-form 依赖其中的 locale 工具。
+vi.mock('@chatluna/ui-client/client', async (importOriginal) => ({
+  ...await importOriginal<object>(),
   subscribeLive: (_key: string, _params: unknown, listener: (snapshot: { data: unknown }) => void) => {
     mocks.listener = listener
     return mocks.unsubscribe

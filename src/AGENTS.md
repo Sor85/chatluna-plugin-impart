@@ -13,3 +13,4 @@
 - 可选服务不能写进 `inject`：Cordis 4 把 `inject` 的每一项都当作必需（`{ required: false }` 不生效），可选服务只能用 `ctx.inject` 子作用域或 `ctx.get`，宿主 WebUI 的「服务依赖」面板因此看不到它们。takumi 不渲染时字体不加载、占用很小，所以设为必需以便在面板显示。
 - WebUI 客户端入口始终注册（设置页表格需要），只读 `impart.stats` state 仅在 `Config.dashboard` 开启时注册（`src/webui.ts`）；不提供群开关、删除、重开、货币或直接改长度接口。
 - 所有注册绑定当前 fiber；WebUI 可选注入。卸载不删除用户历史，重载不能重置冷却和分群开关。
+- `*.yml` 模块声明放在 `src/yml.d.ts`：`src/types.ts` 增强 `@chatluna/ui-client/client` 会把其入口（导入 `locales/*.yml`）带进主构建；客户端与测试 tsconfig 显式包含同一份声明，不在 `client/` 另放。

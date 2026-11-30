@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.client.json",
-  "include": ["tests", "client/yml.d.ts", "vitest.config.ts"]
+  "include": ["tests", "src/yml.d.ts", "vitest.config.ts"]
 }

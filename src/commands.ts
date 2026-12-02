@@ -3,6 +3,7 @@ import type { Session } from 'koishi'
 import { h } from '@satorijs/core'
 import type {} from '@chatluna/permission'
 import type { Game } from './game'
+import type { ImpartSettings } from './settings'
 import type { Actor, Mode, RankingOrder, Target } from './types'
 import type {} from 'chatluna-plugin-takumi'
 import { rankingText, renderRanking } from './render'
@@ -19,7 +20,7 @@ async function targetOf(session: Session, actor: Actor, raw: string | undefined)
   return { userId, name: displayName(member.nick || member.user.name || userId, userId) }
 }
 
-export function registerCommands(ctx: Context, game: Game, signal: AbortSignal, refresh: () => void) {
+export function registerCommands(ctx: Context, game: Game, settings: ImpartSettings, signal: AbortSignal) {
   // OneBot 等平台的消息事件不带群名，按群查询一次并缓存，避免每条指令都调用平台接口。
   const groupNames = new Map<string, { name: string; at: number }>()
   const groupName = async (session: Session) => {
@@ -62,8 +63,7 @@ export function registerCommands(ctx: Context, game: Game, signal: AbortSignal, 
     if (!session) return ''
     if (raw !== undefined && targetId(raw, actor.platform) === actor.userId) return '操作自己时不需要 @。'
     const target = await targetOf(session, actor, raw)
-    const result = await game.play(actor, target, mode)
-    refresh()
+    const result = await game.play(actor, target, mode, settings.of(session))
     if (result.kind === 'closed') return closed
     if (result.kind === 'cooldown') return h.escape(`${result.userId === actor.userId ? '当前用户' : '目标用户'}仍在冷却，剩余 ${result.seconds} 秒。`)
     const [action, label, value, factor] = mode === 'train'
@@ -82,7 +82,6 @@ export function registerCommands(ctx: Context, game: Game, signal: AbortSignal, 
       if (!session) return ''
       const target = await targetOf(session, actor, raw)
       const result = await game.profile(actor, target.userId)
-      refresh()
       if (result.kind === 'closed') return closed
       if (!result.player) return '该用户尚未参与。首次使用“打胶”或“挖矿”时初始化。'
       const show = (value: number | null, factor: number | null) => value === null ? '未初始化' : `${formatLength(value)} cm（生长系数 ${factor!.toFixed(2)}）`
@@ -90,11 +89,13 @@ export function registerCommands(ctx: Context, game: Game, signal: AbortSignal, 
       return h.escape(`${name}\n长度：${show(length, growthFactor)}\n深度：${show(depth, depthFactor)}`)
     }))
   const rank = (session: Session | undefined, order: RankingOrder) => safe(async () => {
-    const ranking = await game.ranking(await actorOf(session), order)
-    refresh()
+    const actor = await actorOf(session)
+    if (!session) return ''
+    const current = settings.of(session)
+    const ranking = await game.ranking(actor, order, current)
     if (!ranking) return closed
     if (!ranking.players.length) return '当前范围暂无玩家记录。首次使用“打胶”或“挖矿”时初始化。'
-    if (!game.config.imageMode) return h.escape(rankingText(ranking))
+    if (!current.imageMode) return h.escape(rankingText(ranking))
     try {
       const image = await renderRanking(ctx.takumi, ranking, signal)
       signal.throwIfAborted()
@@ -117,7 +118,6 @@ export function registerCommands(ctx: Context, game: Game, signal: AbortSignal, 
         const actor = await actorOf(session)
         if (!session || !await ctx.permissions.test('authority:3', session)) return '此操作需要管理员权限（权限等级 3）。'
         await game.party(actor, enabled)
-        refresh()
         return enabled ? '本群银趴已开始，游戏功能已开放。' : '本群银趴已结束，游戏功能已暂停。'
       }))
   }

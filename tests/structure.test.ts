@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
@@ -28,10 +28,11 @@ it('无已移除命令、货币依赖、自定义字体入口或鼠标指针覆�
   for (const removed of ['保养', '牛牛决斗', '重开牛牛', '锁牛牛', '注入', '开启牛牛大作战', '关闭牛牛大作战']) expect(commands).not.toContain(removed)
   const manifest = readFileSync(join(root, 'package.json'), 'utf8')
   for (const removed of ['puppeteer', 'monetary', 'glyph']) expect(manifest).not.toContain(removed)
-  expect(readFileSync(join(root, 'src/config.ts'), 'utf8')).not.toContain('fontPath')
-  const card = readFileSync(join(root, 'client/dashboard.tsx'), 'utf8')
-  expect(card).not.toMatch(/cursor[:\s-]/)
-  expect(card).toContain('text-sm leading-6')
+  const config = readFileSync(join(root, 'src/config.ts'), 'utf8')
+  for (const removed of ['fontPath', 'defaultEnabled', 'dashboard']) expect(config).not.toContain(removed)
+  for (const removed of ['impart.stats', 'slots.widget']) expect(readFileSync(join(root, 'src/webui.ts'), 'utf8') + readFileSync(join(root, 'client/index.ts'), 'utf8')).not.toContain(removed)
+  expect(existsSync(join(root, 'client/dashboard.tsx'))).toBe(false)
+  expect(readFileSync(join(root, 'client/rate-table.tsx'), 'utf8')).not.toMatch(/cursor[:\s-]/)
 })
 
 it('客户端源入口依赖的共享源码随包分发', () => {
@@ -39,9 +40,4 @@ it('客户端源入口依赖的共享源码随包分发', () => {
   expect(manifest.files).toContain('src')
   expect(manifest.files).toContain('client')
   expect(manifest.files).toContain('dist')
-})
-
-it('中文英文界面文案的键一致', () => {
-  const keys = (lang: string) => readFileSync(join(root, `client/locales/${lang}.yml`), 'utf8').split('\n').filter(Boolean).map((line) => line.split(':')[0]).sort()
-  expect(keys('zh')).toEqual(keys('en'))
 })

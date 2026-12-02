@@ -1,5 +1,3 @@
-import type {} from '@chatluna/ui-client/client'
-
 export type Mode = 'train' | 'mine'
 export type RankingOrder = 'length' | 'mining'
 
@@ -55,41 +53,4 @@ export interface Ranking {
   order: RankingOrder
   allChannels: boolean
   players: Player[]
-}
-
-export interface Entry {
-  rank: number
-  userId: string
-  name: string
-  value: number
-}
-
-export interface Board {
-  players: number
-  entries: Entry[]
-}
-
-export interface GroupStats {
-  id: string
-  platform: string
-  channelId: string
-  name: string
-  enabled: boolean
-  length: Board
-  depth: Board
-}
-
-export interface Stats {
-  trainers: number
-  miners: number
-  groups: number
-  openGroups: number
-  ranked: GroupStats[]
-  hidden: number
-}
-
-declare module '@chatluna/ui-client/client' {
-  interface States {
-    'impart.stats': Stats
-  }
 }

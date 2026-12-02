@@ -8,22 +8,17 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { RateTable } from '../client/rate-table'
 import { Config } from '../src/config'
 
-const mocks = vi.hoisted(() => ({ listener: undefined as ((snapshot: { data: unknown }) => void) | undefined, unsubscribe: vi.fn() }))
-// 只替换 subscribeLive；其余导出保留真实实现，宿主 schema-form 依赖其中的 locale 工具。
-vi.mock('@chatluna/ui-client/client', async (importOriginal) => ({
-  ...await importOriginal<object>(),
-  subscribeLive: (_key: string, _params: unknown, listener: (snapshot: { data: unknown }) => void) => {
-    mocks.listener = listener
-    return mocks.unsubscribe
-  }
-}))
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
 afterAll(() => vi.unstubAllGlobals())
 
 let root: Root | undefined
 let dispose: (() => void) | undefined
 let container: HTMLDivElement
-const field = Object.assign({}, ...(Config.list ?? []).map((group) => group.dict)).rates as Schema
+// 会话级分组外包了开关分支与区间校验，按键名逐层查找。
+function find(schema: Schema, key: string): Schema | undefined {
+  return schema.dict?.[key] ?? [schema.inner, ...(schema.list ?? [])].reduce<Schema | undefined>((found, child) => found ?? (child && find(child, key)), undefined)
+}
+const field = find(Config, 'rates')!
 const schema = Schema.object({ rates: field })
 
 afterEach(async () => {
@@ -109,37 +104,18 @@ describe('成功率区间表格', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toContain('第 2 项')
   })
 
-  it('客户端注册专属表格，仪表盘小组件跟随统计状态挂载与卸载', async () => {
+  it('客户端注册专属表格，不影响通用表格，卸载后注销', async () => {
     const ordinary = Schema.array(Schema.object({ min: Schema.number() })).role('table')
     const before = extensionOf(ordinary, [])?.component
-    const cards: string[] = []
     const ctx = new Context()
-    ctx.provide('locale')
-    ctx.provide('slots')
-    ctx.set('locale', { register: () => () => {}, bind: () => (key: string) => key })
-    ctx.set('slots', { widget: (options: { id: string }) => {
-      cards.push(options.id)
-      return () => cards.splice(cards.indexOf(options.id), 1)
-    } })
     const { default: apply } = await import('../client')
     await ctx.plugin(apply)
     try {
       expect(extensionOf(field, [])?.component).toBe(RateTable)
       expect(extensionOf(ordinary, [])?.component).toBe(before)
-      expect(cards).toEqual([])
-      mocks.listener?.({ data: undefined })
-      expect(cards).toEqual([])
-      mocks.listener?.({ data: { players: 0 } })
-      mocks.listener?.({ data: { players: 1 } })
-      expect(cards).toEqual(['impart.stats'])
-      mocks.listener?.({ data: null })
-      expect(cards).toEqual([])
-      mocks.listener?.({ data: { players: 1 } })
     } finally {
       await ctx.fiber.dispose()
     }
-    expect(cards).toEqual([])
-    expect(mocks.unsubscribe).toHaveBeenCalled()
     expect(extensionOf(field, [])?.component).not.toBe(RateTable)
   })
 })

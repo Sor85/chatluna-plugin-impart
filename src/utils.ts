@@ -1,4 +1,4 @@
-import type { Config } from './config'
+import type { RouteSettings } from './config'
 import type { Mode } from './types'
 
 export function formatLength(value: number) {
@@ -24,14 +24,14 @@ export function varied(base: number, variance: number, random: () => number) {
   return base * (1 + (random() * 2 - 1) * variance / 100)
 }
 
-export function change(length: number, growthFactor: number, mode: Mode, config: Config, random: () => number) {
+export function change(length: number, growthFactor: number, mode: Mode, settings: RouteSettings, random: () => number) {
   const direction = mode === 'train' ? 1 : -1
   const progress = direction * length / 100
-  const rate = config.rates.find((band) => band.min <= progress && progress < band.max)?.rate ?? 50
+  const rate = settings.rates.find((band) => band.min <= progress && progress < band.max)?.rate ?? 50
   const success = random() * 100 < rate
   const magnitude = success
-    ? varied(config.growth, config.growthVariance, random) * (1 + growthFactor)
-    : varied(config.setback, config.setbackVariance, random)
+    ? varied(settings.growth, settings.growthVariance, random) * (1 + growthFactor)
+    : varied(settings.setback, settings.setbackVariance, random)
   const delta = direction * (success ? 1 : -1) * Math.max(1, Math.round(magnitude * 100))
   if (!Number.isSafeInteger(length + delta)) throw new Error('长度超出安全数值范围，本次操作未生效。')
   return { success, delta }

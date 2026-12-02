@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@chatluna/permission": "workspace:*",
+    "@chatluna/routing": "workspace:*",
     "@chatluna/schema": "workspace:*",
     "@chatluna/ui-client": "workspace:*",
     "@chatluna/ui-kit": "workspace:*",
@@ -55,6 +56,6 @@
   },
   "cordis": {
     "description": { "zh": "打胶、挖矿、排行榜与分群银趴开关", "en": "Group length game with training, mining, rankings and party controls" },
-    "service": { "required": ["model", "database", "koishi", "permissions", "takumi"], "optional": ["chatluna_webui"] }
+    "service": { "required": ["model", "database", "koishi", "permissions", "takumi"], "optional": ["chatluna_webui", "routing"] }
   }
 }

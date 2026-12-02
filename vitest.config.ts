@@ -3,7 +3,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   esbuild: { jsx: 'automatic' },
   plugins: [{
-    // The host bundler loads locale .yml files; tests never read locale text, and vitest 4 parses
+    // Host packages such as schema-form import locale .yml files that the host bundler loads; tests never read
+    // locale text, and vitest 4 parses
     // the original file even under vi.mock, so stub it as an empty module.
     name: 'impart-yml-stub',
     enforce: 'pre',

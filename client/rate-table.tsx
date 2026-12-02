@@ -96,7 +96,7 @@ export function RateTable(props: SchemaRendererProps) {
             </Table>
           </div>
           {reversed.length > 0 && (
-            <p className="text-xs leading-5 text-destructive" role="alert">{`第 ${reversed.join('、')} 项的下限不小于上限，插件无法启动。`}</p>
+            <p className="text-xs leading-5 text-destructive" role="alert">{`第 ${reversed.join('、')} 项的下限不小于上限，设置无法生效。`}</p>
           )}
         </div>
       ), true, add)}

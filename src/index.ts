@@ -1,3 +1,4 @@
+import { loggerOf } from '@chatluna/utils'
 import type { Context } from 'cordis'
 import type {} from 'koishi'
 import type {} from '@chatluna/permission'
@@ -19,9 +20,9 @@ export function apply(ctx: Context, config: Config) {
   ctx.effect(() => () => lifetime.abort())
   const settings = new ImpartSettings(ctx, config)
   // With 按会话设置 on, the conversation fields move to 对话设置 → 插件; otherwise the plugin config holds them.
-  if (config.enableConversationSettings) ctx.inject(['routing'], (ctx) => settings.register(ctx))
+  if (config.enableConversationSettings) ctx.inject(['chatluna:routing'], (ctx) => settings.register(ctx))
   const game = new Game(ctx.database)
-  game.migrate().catch((error) => ctx.logger.warn('Data migration failed: %s', error))
+  game.migrate().catch((error) => loggerOf(ctx).warn('Data migration failed: %s', error))
   registerCommands(ctx, game, settings, lifetime.signal)
-  ctx.inject(['chatluna_webui'], (ctx) => registerWebUI(ctx))
+  ctx.inject(['chatluna:webui'], (ctx) => registerWebUI(ctx))
 }

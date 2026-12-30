@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Context } from 'cordis'
-import Database from '@cordisjs/plugin-database'
-import Sqlite from '@cordisjs/plugin-database-sqlite'
+import Fs from '@cordisjs/fs'
+import NodeFs from '@cordisjs/fs-node'
+import { installNamespace } from 'chatluna/namespace'
+import Database from '@cordisjs/database'
+import Sqlite from '@cordisjs/database-sqlite'
 import { Config } from '../src/config'
 import { Game } from '../src/game'
 import { defineModels } from '../src/models'
@@ -16,7 +19,9 @@ let config: Config
 let game: Game
 
 beforeEach(async () => {
-  ctx = new Context()
+  ctx = installNamespace(new Context())
+  await ctx.plugin(Fs)
+  await ctx.plugin(NodeFs)
   await ctx.plugin(Database)
   await ctx.plugin(Sqlite, { path: ':memory:' })
   defineModels(ctx)

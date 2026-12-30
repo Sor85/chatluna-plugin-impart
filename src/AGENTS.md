@@ -5,7 +5,7 @@
 - 配置只使用 `@chatluna/schema`；命令复用宿主平台桥，消息使用 Satori `h`，禁止另建 Koishi 应用。
 - 配置分组顺序为基础设置、游戏设置、排行榜、数值规则、成功率；前三组为高频项保持展开，其余调用 `.collapse()` 默认折叠（宿主 schema-form 按表单记忆展开状态）。新增低频选项放入折叠组，不新建展开组。
 - 除 `enableConversationSettings`（「按会话设置」，默认关闭，独占基础设置组）外，全部字段只影响单个群的游戏规则，属于会话级 `RouteSettings`（`src/config.ts`）。新增进程级字段（服务地址、缓存、并发等）放在 `Config` 而非 `RouteSettings`，同一字段只出现在一处。不提供新群默认关闭与仪表盘统计：群开关只走开始/结束银趴指令，新群默认开放。
-- 开关关闭时会话级字段显示在插件设置，所有群使用插件配置，不注册路由命名空间、不读取规则；开启时在 `ctx.inject(['routing'])` 中以 `ctx.routing.define('impart', { applies: 'live', ui: { tab: 'rules.plugins' } })` 注册到对话设置，插件配置中的同名取值作为 `routeSchema` 默认值。不自动写入规则；关闭后宿主保留规则中的取值，重新开启即恢复。
+- 开关关闭时会话级字段显示在插件设置，所有群使用插件配置，不注册路由命名空间、不读取规则；开启时在 `ctx.inject(['routing'])` 中以 `ctx.chatluna.routing.define('impart', { applies: 'live', ui: { tab: 'rules.plugins' } })` 注册到对话设置，插件配置中的同名取值作为 `routeSchema` 默认值。不自动写入规则；关闭后宿主保留规则中的取值，重新开启即恢复。
 - 插件 `Config` 的每个会话级组是按开关取分支的 union：`false` 分支显示该组，`true` 分支同一批字段各自 `.hidden()`。分支本身不能 `.hidden()`：宿主表单选分支前丢弃隐藏分支，只剩一个分支时匹配失败会退回显示全部分支。开关标记放在组内同一个 `Schema.object` 里，标题和折叠只声明一次；两分支共用字段名，切换开关不丢失取值。区间上下限校验 `checkRanges` 放在整个 union 上：表单同样丢弃带 `transform`（`.checked()`）的分支。`Config` 根节点保持 `intersect`，根 `transform` 会让宿主退回 YAML 编辑。
 - `ImpartSettings.of(session)`（`src/settings.ts`）是会话取值的唯一入口，每条指令读取 `routing.resolve(routing.matchInput(session))`，不在注册时缓存，规则修改即时生效；读 `Resolution.values` 而非 `get`，避免命名空间未注册时抛错。开关关闭或路由服务缺失时只用插件配置；规则取值非法时记录警告并回退插件配置。`Game` 不持有配置，冷却、初值、变化量、成功率与排行范围随每次调用传入。`RuleValueMap` 用模块增强声明，不用类型断言。
 - 冷却时长按发起指令的群取值，玩家的上次操作时间仍跨群共享：不同群的冷却时长不同时，以当前群的设置判断是否冷却完成。

@@ -1,3 +1,4 @@
+import { loggerOf } from '@chatluna/utils'
 import type { Context } from 'cordis'
 import type { Session } from 'koishi'
 import { h } from '@satorijs/core'
@@ -51,7 +52,7 @@ export function registerCommands(ctx: Context, game: Game, settings: ImpartSetti
       return await run()
     } catch (error) {
       if (signal.aborted) return ''
-      ctx.logger.warn('Command failed: %s', error)
+      loggerOf(ctx).warn('Command failed: %s', error)
       return h.escape(error instanceof Error ? error.message : '操作失败，数据未确认更新。')
     }
   }
@@ -102,7 +103,7 @@ export function registerCommands(ctx: Context, game: Game, settings: ImpartSetti
       return String(h.image(image, 'image/png'))
     } catch (error) {
       if (signal.aborted) return ''
-      ctx.logger.warn('Ranking image failed: %s', error)
+      loggerOf(ctx).warn('Ranking image failed: %s', error)
       return h.escape(`图片生成失败，已改为文字排行。\n${rankingText(ranking)}`)
     }
   })

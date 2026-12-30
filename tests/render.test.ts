@@ -1,5 +1,6 @@
 import { afterEach, expect, it } from 'vitest'
 import { Context } from 'cordis'
+import { installNamespace } from 'chatluna/namespace'
 import Takumi, { Config as TakumiConfig } from 'chatluna-plugin-takumi'
 import { rankingNode, rankingText, renderRanking } from '../src/render'
 import type { Ranking } from '../src/types'
@@ -17,7 +18,7 @@ afterEach(async () => {
 })
 
 async function takumi() {
-  const ctx = new Context()
+  const ctx = installNamespace(new Context())
   hosts.push(ctx)
   await ctx.plugin(Takumi, TakumiConfig.parse({}))
   return ctx.takumi

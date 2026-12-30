@@ -1,4 +1,4 @@
-import type { Database } from '@cordisjs/plugin-database'
+import type { Database } from '@cordisjs/database'
 import type { RouteSettings } from './config'
 import type { Actor, Group, Mode, PlayResult, Player, Ranking, RankingOrder, Target } from './types'
 import { change, displayName } from './utils'

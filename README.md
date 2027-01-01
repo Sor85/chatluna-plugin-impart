@@ -1,6 +1,6 @@
 # ChatLuna Impart
 
-ChatLuna V2 群聊数值游戏。支持打胶（长度）、挖矿（深度）、玩家排行、分群银趴开关与按群设置游戏规则，排行榜图片由 [Takumi 渲染服务](https://github.com/Sor85/chatluna-plugin-takumi) 离线生成。
+ChatLuna V2 群聊数值游戏。支持打胶（长度）、挖矿（深度）、玩家排行、分群银趴开关与按群设置游戏规则，排行榜图片由 [Takumi 渲染服务](https://github.com/sor85-chatluna-plugins/chatluna-plugin-takumi) 离线生成。
 
 ## 指令
 

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const source = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const host = resolve(process.env.CHATLUNA_V2_ROOT ?? join(source, '../../chatluna-v2-mirror'))
 const target = join(host, 'external/impart')
-const files = ['package.json', 'tsconfig.json', 'tsconfig.client.json', 'tsconfig.test.json', 'vitest.config.ts', 'README.md', 'LICENSE', 'AGENTS.md', 'src', 'client', 'tests', 'scripts', '.agents']
+const files = ['package.json', 'tsconfig.json', 'tsconfig.client.json', 'tsconfig.test.json', 'vitest.config.ts', 'README.md', 'CHANGELOG.md', 'LICENSE', 'AGENTS.md', 'src', 'client', 'tests', 'scripts', '.agents']
 if (!existsSync(join(host, 'package.json'))) throw new Error(`未找到 V2 宿主：${host}`)
 for (const path of [host, join(host, 'external'), target]) {
   if (existsSync(path) && lstatSync(path).isSymbolicLink()) throw new Error(`目标不能包含符号链接：${path}`)

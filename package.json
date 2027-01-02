@@ -15,7 +15,7 @@
     "./package.json": "./package.json",
     "./client": { "types": "./client/index.ts", "default": "./client/index.ts" }
   },
-  "files": ["lib", "dist", "src", "client", "README.md", "LICENSE"],
+  "files": ["lib", "dist", "src", "client", "README.md", "CHANGELOG.md", "LICENSE"],
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "sync": "node scripts/sync-to-v2.mjs --once",
